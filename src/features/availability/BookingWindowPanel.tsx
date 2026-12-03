@@ -36,10 +36,7 @@ export function BookingWindowPanel({
     allTimes.filter((time) => time > current && time < DAY_END),
     start
   );
-  const endOptions = withSelected(
-    allTimes.filter((time) => time > start && time <= Math.min(DAY_END, start + MAX_DURATION)),
-    end
-  );
+  const endOptions = withSelected(Array.from({ length: DAY_END + 1 }, (_, time) => time), end);
   const duration = end - start;
   const isDurationValid = duration >= 1 && duration <= MAX_DURATION;
 
@@ -82,6 +79,16 @@ export function BookingWindowPanel({
           onChange={(value) => onChangeEnd(Number(value))}
           footer={<span className="text-[11px] text-slate-500">Up to {MAX_DURATION} minutes after start</span>}
         />
+      </div>
+      <div aria-live="polite">
+        {duration > MAX_DURATION && (
+          <p className="mt-3 text-sm font-medium text-rose-700">
+            Duration exceeds the {MAX_DURATION}-minute maximum (requested {duration} minutes).
+          </p>
+        )}
+        {duration <= 0 && (
+          <p className="mt-3 text-sm font-medium text-rose-700">End time must be after the start time.</p>
+        )}
       </div>
       <div className="mt-5 flex flex-wrap gap-x-6 gap-y-1 border-t border-slate-100 pt-4 text-xs text-slate-600">
         <span>
